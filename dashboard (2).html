@@ -1,0 +1,1467 @@
+<!-- dashboard.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- SEO Meta Tags -->
+    <title>Teacher Dashboard - EduQuest | Student Progress Analytics</title>
+    <meta name="description" content="EduQuest teacher dashboard for tracking student progress, managing classroom analytics, and viewing student performance data.">
+    <meta name="robots" content="noindex, follow">
+    
+    <!-- PWA and Mobile Optimization -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#4361ee">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="EduQuest">
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Chart.js - Loaded with defer for better performance -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+    
+    <!-- Preconnect for Performance -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+</head>
+<body>
+    <a href="#students-list" class="skip-link">Skip to content</a>
+    <div class="container">
+        <header class="app-header">
+            <div class="header-content">
+                <div class="header-left">
+                    <div class="app-title">
+                        <span class="app-logo">🧠</span>
+                        <div>
+                            <h1>EduQuest Teacher Dashboard</h1>
+                            <p class="header-subtitle">Track student progress and manage classroom analytics</p>
+                        </div>
+                    </div>
+                </div>
+                <a id="back-to-app" href="index.html" class="primary-btn" aria-label="Back to App">
+                    <span>← Back to App</span>
+                </a>
+            </div>
+        </header>
+
+        <div class="dashboard-container">
+        <div class="upload-section teacher-section">
+            <h2>📁 Upload Student Data</h2>
+            <p>Upload JSON files exported from student devices to view analytics</p>
+            <input type="file" id="student-data-upload" multiple accept=".json" aria-label="Upload student data JSON files">
+            <div id="uploaded-files" class="uploaded-files"></div>
+        </div>
+
+            <div class="analytics-section teacher-section">
+                <h2>📊 Class Analytics</h2>
+                <div class="charts-container">
+                    <div class="chart-card">
+                        <h3>Average Scores</h3>
+                        <canvas id="scores-chart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Lesson Completion</h3>
+                        <canvas id="completion-chart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Badge Distribution</h3>
+                        <canvas id="badges-chart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Login Tracker</h3>
+                        <p id="login-tracker" style="text-align:center; font-weight:700; font-size:1.2rem;">Logged-in students: 0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="students-section teacher-section">
+                <h2>👥 Student Progress</h2>
+                <div style="margin: 0 0 12px 0; display:flex; gap:10px; align-items:center;">
+                    <label>Filter by subject:</label>
+                    <select id="subject-filter" aria-label="Filter students by subject">
+                        <option value="all">All</option>
+                        <option value="math">Math</option>
+                        <option value="science">Science</option>
+                        <option value="english">English</option>
+                    </select>
+                </div>
+                <div id="students-list" class="students-list">
+                    <!-- Student cards will be populated here -->
+                </div>
+            </div>
+
+            <div class="students-section teacher-section">
+                <h2>📢 Announcements</h2>
+                <form id="announcement-form" class="material-card" style="display:block; padding:1rem;">
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                        <input id="ann-title" type="text" placeholder="Title" required aria-required="true" aria-label="Announcement title" />
+                        <select id="ann-audience" aria-label="Announcement audience">
+                            <option value="all">All Students</option>
+                            <option value="student">Specific Student</option>
+                        </select>
+                        <input id="ann-target" type="text" placeholder="Student name (optional)" aria-label="Target student name" />
+                        <input id="ann-message" type="text" placeholder="Message" required aria-required="true" aria-label="Announcement message" />
+                    </div>
+                    <div style="margin-top:10px; text-align:right;">
+                        <button class="primary-btn" type="submit">Post Announcement</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Student Portal Content -->
+            <div class="student-portal" id="student-portal" style="display: none;">
+                <!-- Student Stats -->
+                <div class="student-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon">🎯</div>
+                        <div class="stat-info">
+                            <span class="stat-label">Points</span>
+                            <span class="stat-value" id="total-points">0</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🏆</div>
+                        <div class="stat-info">
+                            <span class="stat-label">Badges</span>
+                            <span class="stat-value" id="total-badges">0</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📚</div>
+                        <div class="stat-info">
+                            <span class="stat-label">Lessons</span>
+                            <span class="stat-value" id="lessons-completed">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progress Chart -->
+                <div class="progress-section">
+                    <h3>Your Progress</h3>
+                    <canvas id="student-progress-chart" width="400" height="200"></canvas>
+                </div>
+
+                <!-- STEM Lessons -->
+                <div class="lessons-section">
+                    <h3>🎮 STEM Lessons</h3>
+                    <div class="lessons-grid">
+                        <div class="lesson-card" data-lesson="math">
+                            <div class="lesson-icon">
+                                <span class="lesson-emoji">🧮</span>
+                            </div>
+                            <div class="lesson-info">
+                                <h4>Mathematics Puzzle</h4>
+                                <p>Solve equations and unlock rewards</p>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <button class="start-lesson-btn">Start</button>
+                        </div>
+                        
+                        <div class="lesson-card" data-lesson="geometry">
+                            <div class="lesson-icon">
+                                <span class="lesson-emoji">📐</span>
+                            </div>
+                            <div class="lesson-info">
+                                <h4>Geometry Drill</h4>
+                                <p>Angles, area, and perimeter practice</p>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <button class="start-lesson-btn">Start</button>
+                        </div>
+
+                        <div class="lesson-card" data-lesson="memory">
+                            <div class="lesson-icon">
+                                <span class="lesson-emoji">🧠</span>
+                            </div>
+                            <div class="lesson-info">
+                                <h4>Memory Match</h4>
+                                <p>Match vocabulary words with their meanings</p>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <button class="start-lesson-btn">Start</button>
+                        </div>
+                        
+                        <div class="lesson-card" data-lesson="science">
+                            <div class="lesson-icon">
+                                <span class="lesson-emoji">🔬</span>
+                            </div>
+                            <div class="lesson-info">
+                                <h4>Science Quiz</h4>
+                                <p>Test your knowledge of scientific concepts</p>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <button class="start-lesson-btn">Start</button>
+                        </div>
+
+                        <div class="lesson-card" data-lesson="physics">
+                            <div class="lesson-icon">
+                                <span class="lesson-emoji">⚡</span>
+                            </div>
+                            <div class="lesson-info">
+                                <h4>Physics Rapid-Fire</h4>
+                                <p>Quick concepts: force, energy, motion</p>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <button class="start-lesson-btn">Start</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Next Suggested Activity -->
+                <div class="suggestion-section">
+                    <h3>💡 Next Suggested Activity</h3>
+                    <div id="next-suggestion" class="suggestion-card">
+                        <p>Complete a lesson to get personalized suggestions!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Ensure Back to App always navigates reliably
+            const backToApp = document.getElementById('back-to-app');
+            if (backToApp) {
+                backToApp.addEventListener('click', function(e){
+                    e.preventDefault();
+                    console.log('Back to App clicked, navigating to index.html');
+                    try { 
+                        // Set session flag to indicate back navigation
+                        sessionStorage.setItem('eduquest_back_nav', 'true');
+                        // Clear any cached intent and set student intent
+                        localStorage.removeItem('eduquest_intent');
+                        localStorage.setItem('eduquest_intent', 'student');
+                    } catch(_) {}
+                    // Use replace to avoid back button issues
+                    window.location.replace('index.html');
+                });
+            }
+            // Auth guard for dashboard; allow both faculty and students
+            try {
+                const userData = localStorage.getItem('eduquest_user');
+                if (!userData) {
+                    console.log('No user data found, redirecting to index');
+                    window.location.replace('index.html');
+                    return;
+                }
+                const u = JSON.parse(userData);
+                if (!u || (u.role !== 'faculty' && u.role !== 'student')) {
+                    console.log('User is not faculty or student, redirecting to index. Role:', u?.role);
+                    window.location.replace('index.html');
+                    return;
+                }
+                console.log('User authenticated:', u.username, 'Role:', u.role);
+                
+                // Show/hide content based on role
+                if (u.role === 'student') {
+                    // Hide teacher-specific sections for students
+                    const teacherSections = document.querySelectorAll('.teacher-section');
+                    teacherSections.forEach(section => section.style.display = 'none');
+                    
+                    // Show student portal
+                    const studentPortal = document.getElementById('student-portal');
+                    if (studentPortal) studentPortal.style.display = 'block';
+                    
+                    // Update header for student
+                    const headerTitle = document.querySelector('.app-title h1');
+                    if (headerTitle) headerTitle.textContent = 'EduQuest Student Dashboard';
+                    
+                    const headerSubtitle = document.querySelector('.header-subtitle');
+                    if (headerSubtitle) headerSubtitle.textContent = 'Track your progress and complete lessons';
+                    
+                    // Initialize student portal
+                    initStudentPortal();
+                } else {
+                    // Show teacher-specific content
+                    const teacherSections = document.querySelectorAll('.teacher-section');
+                    teacherSections.forEach(section => section.style.display = '');
+                    
+                    // Hide student portal
+                    const studentPortal = document.getElementById('student-portal');
+                    if (studentPortal) studentPortal.style.display = 'none';
+                }
+            } catch(e) { 
+                console.error('Auth error:', e);
+                window.location.replace('index.html'); 
+                return; 
+            }
+            const uploadedData = [];
+            const studentsList = document.getElementById('students-list');
+            const uploadedFilesContainer = document.getElementById('uploaded-files');
+            
+            if (!studentsList) {
+                console.error('Students list element not found');
+                return;
+            }
+            if (!uploadedFilesContainer) {
+                console.error('Uploaded files container not found');
+                return;
+            }
+            
+            // Set up file upload
+            const fileUpload = document.getElementById('student-data-upload');
+            if (!fileUpload) {
+                console.error('File upload element not found');
+                return;
+            }
+            fileUpload.addEventListener('change', function(e) {
+                const files = e.target.files;
+                if (!files.length) return;
+                
+                Array.from(files).forEach(file => {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        try {
+                            const studentData = JSON.parse(e.target.result);
+                            studentData.filename = file.name;
+                            uploadedData.push(studentData);
+                            
+                            // Display uploaded file
+                            const fileEl = document.createElement('div');
+                            fileEl.className = 'uploaded-file';
+                            fileEl.textContent = `${file.name} (${studentData.points || 0} points)`;
+                            uploadedFilesContainer.appendChild(fileEl);
+                            
+                            // Update analytics
+                            updateAnalytics();
+                        } catch (error) {
+                            console.error('Error parsing JSON file:', error);
+                            alert(`Error parsing ${file.name}: Invalid JSON format`);
+                        }
+                    };
+                    reader.readAsText(file);
+                });
+                
+                // Reset file input
+                e.target.value = '';
+            });
+            
+            // Update analytics with uploaded data
+            function updateAnalytics() {
+                updateScoresChart();
+                updateCompletionChart();
+                updateBadgesChart();
+                updateStudentsList();
+                updateLoginTracker();
+            }
+            
+            // Create scores chart
+            function updateScoresChart() {
+                const canvas = document.getElementById('scores-chart');
+                if (!canvas) {
+                    console.error('Scores chart canvas not found');
+                    return;
+                }
+                const ctx = canvas.getContext('2d');
+                
+                const studentNames = uploadedData.map(data => 
+                    data.filename.replace('.json', '').substring(0, 15)
+                );
+                const studentScores = uploadedData.map(data => data.points || 0);
+                
+                if (window.scoresChart) {
+                    window.scoresChart.destroy();
+                }
+                
+                if (typeof Chart === 'undefined') {
+                    console.error('Chart.js library not loaded');
+                    return;
+                }
+                window.scoresChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: studentNames,
+                        datasets: [{
+                            label: 'Points Earned',
+                            data: studentScores,
+                            backgroundColor: '#4a6fa5',
+                            borderColor: '#3a5a8a',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // Create completion chart
+            function updateCompletionChart() {
+                const canvas = document.getElementById('completion-chart');
+                if (!canvas) {
+                    console.error('Completion chart canvas not found');
+                    return;
+                }
+                const ctx = canvas.getContext('2d');
+                
+                const completed = uploadedData.filter(data => data.completedLessons > 0).length;
+                const notCompleted = uploadedData.length - completed;
+                
+                if (window.completionChart) {
+                    window.completionChart.destroy();
+                }
+                
+                if (typeof Chart === 'undefined') {
+                    console.error('Chart.js library not loaded');
+                    return;
+                }
+                window.completionChart = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Completed Lessons', 'No Lessons Completed'],
+                        datasets: [{
+                            data: [completed, notCompleted],
+                            backgroundColor: ['#06d6a0', '#ff6b6b'],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // Create badges chart
+            function updateBadgesChart() {
+                const canvas = document.getElementById('badges-chart');
+                if (!canvas) {
+                    console.error('Badges chart canvas not found');
+                    return;
+                }
+                const ctx = canvas.getContext('2d');
+                
+                // Count badges across all students
+                const badgeCounts = {};
+                uploadedData.forEach(data => {
+                    if (data.badges && Array.isArray(data.badges)) {
+                        data.badges.forEach(badge => {
+                            badgeCounts[badge.name] = (badgeCounts[badge.name] || 0) + 1;
+                        });
+                    }
+                });
+                
+                const badgeNames = Object.keys(badgeCounts);
+                const badgeValues = Object.values(badgeCounts);
+                
+                if (window.badgesChart) {
+                    window.badgesChart.destroy();
+                }
+                
+                if (typeof Chart === 'undefined') {
+                    console.error('Chart.js library not loaded');
+                    return;
+                }
+                window.badgesChart = new Chart(ctx, {
+                    type: 'polarArea',
+                    data: {
+                        labels: badgeNames,
+                        datasets: [{
+                            data: badgeValues,
+                            backgroundColor: [
+                                '#4a6fa5', '#ff6b6b', '#ffd166', '#06d6a0', 
+                                '#ef476f', '#7bc6e5', '#9e6a8f', '#5cb25d'
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // Update students list
+            function updateStudentsList() {
+                studentsList.innerHTML = '';
+                
+                // Simple subject filter using stored subject scores
+                const subj = document.getElementById('subject-filter').value;
+                const scoreStore = JSON.parse(localStorage.getItem('eduquest_scores') || '{}');
+
+                uploadedData.forEach(data => {
+                    const studentCard = document.createElement('div');
+                    studentCard.className = 'student-card';
+                    
+                    studentCard.innerHTML = `
+                        <h3>${data.filename.replace('.json', '')}</h3>
+                        <div class="student-stats">
+                            <div class="stat">
+                                <span class="stat-value">${data.points || 0}</span>
+                                <span class="stat-label">Points</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-value">${data.completedLessons || 0}</span>
+                                <span class="stat-label">Lessons</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-value">${data.badges ? data.badges.length : 0}</span>
+                                <span class="stat-label">Badges</span>
+                            </div>
+                        </div>
+                        ${data.badges && data.badges.length > 0 ? `
+                        <div class="student-badges">
+                            <h4>Badges Earned:</h4>
+                            <div class="badges-list">
+                                ${data.badges.map(badge => `
+                                    <div class="badge-small">
+                                        <span class="badge-icon">${badge.icon || '🏆'}</span>
+                                        <span class="badge-name">${badge.name}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        ` : ''}
+                    `;
+                    
+                    // If filter applied, show only when student seems lower in that subject (demo logic)
+                    if (subj === 'all' || (subj === 'math' && (scoreStore.math||0) < 60) || (subj === 'science' && (scoreStore.science||0) < 60) || (subj === 'english' && (scoreStore.english||0) < 60)) {
+                        studentsList.appendChild(studentCard);
+                    }
+                });
+            }
+
+            // Login tracker: count users with role student in local users store
+            function updateLoginTracker() {
+                const users = JSON.parse(localStorage.getItem('eduquest_users') || '[]');
+                const count = users.filter(u => u.role === 'student').length;
+                const el = document.getElementById('login-tracker');
+                if (el) el.textContent = `Logged-in students: ${count}`;
+            }
+
+            const subjectFilter = document.getElementById('subject-filter');
+            if (subjectFilter) {
+                subjectFilter.addEventListener('change', updateStudentsList);
+            } else {
+                console.error('Subject filter element not found');
+            }
+
+            // CSV Import/Export (roster and per-topic scores) - basic schema validation
+            const csvBtnBar = document.createElement('div');
+            csvBtnBar.style.margin = '10px 0';
+            csvBtnBar.innerHTML = '<button id="csv-import" class="secondary-btn">Import CSV</button> <button id="csv-export" class="secondary-btn">Export CSV</button>';
+            document.querySelector('.students-section').insertAdjacentElement('afterbegin', csvBtnBar);
+            document.getElementById('csv-import').addEventListener('click', () => {
+                const input = document.createElement('input');
+                input.type = 'file'; input.accept = '.csv';
+                input.onchange = e => {
+                    const file = e.target.files[0];
+                    const reader = new FileReader();
+                    reader.onload = (evt) => {
+                        try {
+                            const rows = evt.target.result.split(/\r?\n/).filter(Boolean).map(r => r.split(','));
+                            const header = rows.shift();
+                            const required = ['name','points','math','science','english'];
+                            if (!required.every((h, i) => (header[i]||'').trim().toLowerCase() === h)) throw new Error('Invalid header. Expected: name,points,math,science,english');
+                            rows.forEach(r => {
+                                const [name, points, math, science, english] = r;
+                                uploadedData.push({ filename: name+'.json', points: Number(points)||0, badges: [], completedLessons: 0 });
+                                const store = JSON.parse(localStorage.getItem('eduquest_scores')||'{}');
+                                store.math = Number(math)||0; store.science = Number(science)||0; store.english = Number(english)||0;
+                                localStorage.setItem('eduquest_scores', JSON.stringify(store));
+                            });
+                            updateAnalytics();
+                            alert('CSV imported successfully.');
+                        } catch(err) {
+                            alert('CSV import failed: ' + err.message);
+                        }
+                    };
+                    reader.readAsText(file);
+                };
+                input.click();
+            });
+            document.getElementById('csv-export').addEventListener('click', () => {
+                const rows = [['name','points','math','science','english']];
+                const store = JSON.parse(localStorage.getItem('eduquest_scores')||'{}');
+                uploadedData.forEach(d => rows.push([d.filename.replace('.json',''), d.points||0, store.math||0, store.science||0, store.english||0]));
+                const csv = rows.map(r => r.join(',')).join('\n');
+                const blob = new Blob([csv], { type: 'text/csv' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = 'eduquest_roster_scores.csv';
+                a.click();
+            });
+
+            // Announcements composer
+            const annForm = document.getElementById('announcement-form');
+            annForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const title = document.getElementById('ann-title').value.trim();
+                const audience = document.getElementById('ann-audience').value;
+                const target = document.getElementById('ann-target').value.trim();
+                const message = document.getElementById('ann-message').value.trim();
+                if (!title || !message) return alert('Title and message are required');
+                const list = JSON.parse(localStorage.getItem('eduquest_announcements') || '[]');
+                list.push({ title, audience, target, message, ts: Date.now() });
+                localStorage.setItem('eduquest_announcements', JSON.stringify(list));
+                document.getElementById('ann-title').value='';
+                document.getElementById('ann-message').value='';
+                alert('Announcement posted!');
+            });
+
+            // Student Portal Functions
+            function initStudentPortal() {
+                console.log('Initializing student portal...');
+                
+                // Load user data
+                const userData = JSON.parse(localStorage.getItem('eduquest_user') || '{}');
+                
+                // Update stats
+                updateStudentStats(userData);
+                
+                // Initialize progress chart
+                initStudentProgressChart();
+                
+                // Set up lesson buttons
+                setupLessonButtons();
+                
+                // Update progress bars
+                updateProgressBars(userData);
+            }
+
+            function updateStudentStats(userData) {
+                const totalPoints = document.getElementById('total-points');
+                const totalBadges = document.getElementById('total-badges');
+                const lessonsCompleted = document.getElementById('lessons-completed');
+                
+                if (totalPoints) totalPoints.textContent = userData.points || 0;
+                if (totalBadges) totalBadges.textContent = (userData.badges || []).length;
+                if (lessonsCompleted) lessonsCompleted.textContent = userData.lessonsCompleted || 0;
+            }
+
+            function initStudentProgressChart() {
+                const ctx = document.getElementById('student-progress-chart');
+                if (!ctx) return;
+
+                // Wait for Chart.js to load
+                if (window.Chart) {
+                    createStudentChart(ctx);
+                } else {
+                    // Load Chart.js if not available
+                    const script = document.createElement('script');
+                    script.src = 'https://cdn.jsdelivr.net/npm/chart.js';
+                    script.onload = () => createStudentChart(ctx);
+                    document.head.appendChild(script);
+                }
+            }
+
+            function createStudentChart(ctx) {
+                const userData = JSON.parse(localStorage.getItem('eduquest_user') || '{}');
+                const data = {
+                    labels: ['Math', 'Science', 'English'],
+                    datasets: [{
+                        label: 'Progress %',
+                        data: [
+                            userData.mathProgress || 0,
+                            userData.scienceProgress || 0,
+                            userData.memoryProgress || 0
+                        ],
+                        backgroundColor: [
+                            'rgba(67, 97, 238, 0.8)',
+                            'rgba(76, 201, 240, 0.8)',
+                            'rgba(46, 213, 115, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(67, 97, 238, 1)',
+                            'rgba(76, 201, 240, 1)',
+                            'rgba(46, 213, 115, 1)'
+                        ],
+                        borderWidth: 2
+                    }]
+                };
+
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: data,
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 100
+                            }
+                        }
+                    }
+                });
+            }
+
+            function setupLessonButtons() {
+                const lessonButtons = document.querySelectorAll('.start-lesson-btn');
+                lessonButtons.forEach(button => {
+                    button.addEventListener('click', function() {
+                        const lessonCard = this.closest('.lesson-card');
+                        const lessonType = lessonCard.dataset.lesson;
+                        startLesson(lessonType);
+                    });
+                });
+            }
+
+            // Question databases for all lesson types
+            const lessonQuestions = {
+                math: [
+                    { q: "What is 7 × 8?", options: ["54", "56", "64", "72"], a: 1 },
+                    { q: "Solve: 15 + 23", options: ["38", "37", "36", "35"], a: 0 },
+                    { q: "What is ¾ of 20?", options: ["12", "15", "10", "5"], a: 1 },
+                    { q: "Calculate: 5² + 3³", options: ["32", "34", "52", "54"], a: 2 },
+                    { q: "If x = 5, what is 2x + 3?", options: ["10", "13", "15", "18"], a: 1 }
+                ],
+                geometry: [
+                    { q: "Sum of interior angles of a triangle?", options: ["90°", "180°", "270°", "360°"], a: 1 },
+                    { q: "Area of rectangle l×w. For l=8, w=5?", options: ["30", "35", "40", "45"], a: 2 },
+                    { q: "Perimeter of square side 6?", options: ["18", "20", "22", "24"], a: 3 },
+                    { q: "Right triangle sides 3,4,? (hypotenuse)", options: ["5", "6", "7", "8"], a: 0 },
+                    { q: "Number of sides in a hexagon?", options: ["5", "6", "7", "8"], a: 1 }
+                ],
+                science: [
+                    { q: "What gas do plants absorb for photosynthesis?", options: ["Oxygen", "Nitrogen", "Carbon dioxide", "Hydrogen"], a: 2 },
+                    { q: "What is H2O commonly known as?", options: ["Salt", "Water", "Acid", "Alcohol"], a: 1 },
+                    { q: "Which planet is known as the Red Planet?", options: ["Venus", "Mars", "Jupiter", "Mercury"], a: 1 },
+                    { q: "What force pulls objects towards Earth?", options: ["Magnetism", "Friction", "Gravity", "Inertia"], a: 2 },
+                    { q: "What part of the cell contains DNA?", options: ["Cytoplasm", "Nucleus", "Membrane", "Ribosome"], a: 1 }
+                ],
+                physics: [
+                    { q: "SI unit of force?", options: ["Joule", "Newton", "Watt", "Pascal"], a: 1 },
+                    { q: "Energy of motion is called?", options: ["Potential", "Kinetic", "Thermal", "Electrical"], a: 1 },
+                    { q: "Speed = distance / ?", options: ["Power", "Time", "Mass", "Force"], a: 1 },
+                    { q: "1 kilowatt-hour is a unit of?", options: ["Power", "Energy", "Force", "Charge"], a: 1 },
+                    { q: "Which travels fastest?", options: ["Sound", "Water wave", "Light", "Seismic wave"], a: 2 }
+                ],
+                memory: [
+                    { q: "Match: 'Photosynthesis' means?", options: ["Plant growth", "Food making", "Water intake", "Root development"], a: 1 },
+                    { q: "Match: 'Gravity' is?", options: ["Magnetic force", "Pulling force", "Pushing force", "Electric force"], a: 1 },
+                    { q: "Match: 'Hypotenuse' is?", options: ["Shortest side", "Longest side", "Middle side", "Equal side"], a: 1 },
+                    { q: "Match: 'Velocity' means?", options: ["Speed only", "Speed + direction", "Distance only", "Time only"], a: 1 },
+                    { q: "Match: 'Molecule' is?", options: ["Single atom", "Group of atoms", "Pure element", "Mixed compound"], a: 1 }
+                ]
+            };
+
+            let gameState = {
+                currentQuestion: 0,
+                score: 0,
+                timeLeft: 60,
+                timer: null,
+                lessonType: null,
+                questions: []
+            };
+
+            function startLesson(lessonType) {
+                console.log('Starting lesson:', lessonType);
+                
+                // Initialize game state
+                gameState = {
+                    currentQuestion: 0,
+                    score: 0,
+                    timeLeft: 60,
+                    timer: null,
+                    lessonType: lessonType,
+                    questions: lessonQuestions[lessonType] || []
+                };
+                
+                // Create a game screen for the lesson
+                const gameScreen = document.createElement('div');
+                gameScreen.className = 'game-screen';
+                gameScreen.innerHTML = `
+                    <div class="game-container">
+                        <div class="game-header">
+                            <h2>${getLessonTitle(lessonType)}</h2>
+                            <button class="back-btn" id="back-from-game" aria-label="Go back to dashboard">← Back</button>
+                        </div>
+                        <div class="game-content">
+                            <div class="game-question">
+                                <h3>Question <span id="current-q-num">1</span> of ${gameState.questions.length}</h3>
+                                <p id="game-question-text">Loading...</p>
+                            </div>
+                            <div class="game-options" id="game-options-container">
+                                <!-- Options will be populated dynamically -->
+                            </div>
+                            <div class="game-stats">
+                                <span>Score: <span id="game-points">0</span></span>
+                                <span>Time: <span id="game-timer">60</span>s</span>
+                            </div>
+                            <div id="game-feedback" class="game-feedback" style="display: none;">
+                                <p id="feedback-text"></p>
+                                <button id="next-question-btn" class="primary-btn">Next Question</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                document.body.appendChild(gameScreen);
+                
+                // SECURITY FIX: Attach event listener for back button (created via innerHTML)
+                const backBtn = gameScreen.querySelector('#back-from-game');
+                if (backBtn) {
+                    backBtn.addEventListener('click', function() {
+                        endGame(gameScreen);
+                    });
+                }
+                
+                // Load first question
+                loadQuestion(gameScreen);
+                
+                // Start timer
+                startTimer(gameScreen);
+                
+                // Set up event listeners
+                setupGameEventListeners(gameScreen);
+            }
+
+            function loadQuestion(gameScreen) {
+                if (gameState.currentQuestion >= gameState.questions.length) {
+                    endGame(gameScreen);
+                    return;
+                }
+                
+                const question = gameState.questions[gameState.currentQuestion];
+                const questionText = gameScreen.querySelector('#game-question-text');
+                const questionNum = gameScreen.querySelector('#current-q-num');
+                const optionsContainer = gameScreen.querySelector('#game-options-container');
+                const feedback = gameScreen.querySelector('#game-feedback');
+                
+                // Update question text
+                questionText.textContent = question.q;
+                questionNum.textContent = gameState.currentQuestion + 1;
+                
+                // Clear previous options and feedback
+                optionsContainer.innerHTML = '';
+                feedback.style.display = 'none';
+                
+                // Create option buttons
+                question.options.forEach((option, index) => {
+                    const button = document.createElement('button');
+                    button.className = 'option-btn';
+                    button.textContent = option;
+                    button.dataset.index = index;
+                    button.addEventListener('click', () => checkAnswer(index, button, question, gameScreen));
+                    optionsContainer.appendChild(button);
+                });
+            }
+
+            function checkAnswer(selectedIndex, button, question, gameScreen) {
+                // Disable all buttons
+                const allButtons = gameScreen.querySelectorAll('.option-btn');
+                allButtons.forEach(btn => btn.disabled = true);
+                
+                const feedback = gameScreen.querySelector('#game-feedback');
+                const feedbackText = gameScreen.querySelector('#feedback-text');
+                const nextBtn = gameScreen.querySelector('#next-question-btn');
+                
+                if (selectedIndex === question.a) {
+                    // Correct answer
+                    button.classList.add('correct');
+                    feedbackText.textContent = 'Correct! +10 points';
+                    feedbackText.className = 'feedback-text correct';
+                    gameState.score += 10;
+                    gameScreen.querySelector('#game-points').textContent = gameState.score;
+                } else {
+                    // Incorrect answer
+                    button.classList.add('incorrect');
+                    allButtons[question.a].classList.add('correct');
+                    feedbackText.textContent = `Incorrect! The answer is: ${question.options[question.a]}`;
+                    feedbackText.className = 'feedback-text incorrect';
+                }
+                
+                feedback.style.display = 'block';
+                
+                // Set up next question button
+                nextBtn.onclick = () => {
+                    gameState.currentQuestion++;
+                    loadQuestion(gameScreen);
+                };
+            }
+
+            function startTimer(gameScreen) {
+                gameState.timer = setInterval(() => {
+                    gameState.timeLeft--;
+                    const timerEl = gameScreen.querySelector('#game-timer');
+                    if (timerEl) timerEl.textContent = gameState.timeLeft;
+                    
+                    if (gameState.timeLeft <= 0) {
+                        endGame(gameScreen);
+                    }
+                }, 1000);
+            }
+
+            function endGame(gameScreen = null) {
+                if (gameState.timer) {
+                    clearInterval(gameState.timer);
+                }
+                
+                if (gameScreen) {
+                    gameScreen.remove();
+                } else {
+                    // If called from back button, find and remove current game screen
+                    const currentGameScreen = document.querySelector('.game-screen');
+                    if (currentGameScreen) {
+                        currentGameScreen.remove();
+                    }
+                }
+                
+                // Update user progress
+                const userData = JSON.parse(localStorage.getItem('eduquest_user') || '{}');
+                userData.points = (userData.points || 0) + gameState.score;
+                userData.lessonsCompleted = (userData.lessonsCompleted || 0) + 1;
+                
+                // Update progress for specific subject
+                if (gameState.lessonType && gameState.score > 0) {
+                    const progressKey = gameState.lessonType + 'Progress';
+                    userData[progressKey] = Math.min((userData[progressKey] || 0) + 20, 100);
+                }
+                
+                localStorage.setItem('eduquest_user', JSON.stringify(userData));
+                
+                console.log('Game ended. Final score:', gameState.score);
+            }
+
+            // Make endGame globally accessible for the back button
+            window.endGame = endGame;
+
+            function setupGameEventListeners(gameScreen) {
+                // Event listeners are set up in loadQuestion and checkAnswer functions
+            }
+
+            function getLessonTitle(lessonType) {
+                const titles = {
+                    'math': 'Mathematics Puzzle',
+                    'geometry': 'Geometry Drill',
+                    'science': 'Science Quiz',
+                    'physics': 'Physics Rapid-Fire',
+                    'memory': 'Memory Match'
+                };
+                return titles[lessonType] || 'Lesson';
+            }
+
+            function getLessonQuestion(lessonType) {
+                const questions = {
+                    'math': 'What is 15 + 27?',
+                    'geometry': 'What is the area of a circle with radius 5?',
+                    'science': 'What is the chemical symbol for water?',
+                    'physics': 'What is the unit of force?',
+                    'memory': 'Match the word with its meaning'
+                };
+                return questions[lessonType] || 'Complete this lesson!';
+            }
+
+            function updateProgressBars(userData) {
+                const progressBars = document.querySelectorAll('.progress-fill');
+                progressBars.forEach(bar => {
+                    const lessonCard = bar.closest('.lesson-card');
+                    const lessonType = lessonCard.dataset.lesson;
+                    const progress = userData[lessonType + 'Progress'] || 0;
+                    bar.style.width = progress + '%';
+                });
+            }
+        });
+    </script>
+
+    <style>
+        .dashboard-container {
+            padding: 2rem 0;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .header-left h1 {
+            margin: 0;
+            color: var(--primary);
+            font-size: 2.5rem;
+            font-weight: 800;
+        }
+        
+        .header-subtitle {
+            margin: 0.5rem 0 0 0;
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+        
+        .upload-section {
+            background-color: var(--white);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--box-shadow);
+        }
+        
+        .uploaded-files {
+            margin-top: 1rem;
+        }
+        
+        .uploaded-file {
+            background-color: var(--light);
+            border-radius: var(--border-radius);
+            padding: 0.5rem 1rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .analytics-section {
+            margin-bottom: 2rem;
+        }
+        
+        .charts-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 1.5rem;
+        }
+        
+        .chart-card {
+            background-color: var(--white);
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            border: 1px solid #f0f0f0;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .chart-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+        }
+        
+        .chart-card h3 {
+            margin-bottom: 1rem;
+            color: var(--primary);
+            text-align: center;
+        }
+        
+        .students-section h2 {
+            margin-bottom: 1rem;
+        }
+        
+        .students-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+            margin-top: 1.5rem;
+        }
+        
+        .student-card {
+            background-color: var(--white);
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            border: 1px solid #f0f0f0;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .student-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .student-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #4a6fa5, #06d6a0);
+        }
+        
+        .student-card h3 {
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+        
+        .student-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .student-stats .stat {
+            text-align: center;
+        }
+        
+        .student-stats .stat-value {
+            display: block;
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--primary);
+            text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        .student-stats .stat-label {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+        
+        .student-badges h4 {
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+        
+        .badges-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        
+        .badge-small {
+            display: flex;
+            align-items: center;
+            background: linear-gradient(135deg, #4a6fa5, #06d6a0);
+            color: white;
+            border-radius: 20px;
+            padding: 0.4rem 0.8rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(74, 111, 165, 0.3);
+        }
+        
+        .badge-small .badge-icon {
+            margin-right: 0.25rem;
+        }
+        
+        /* Student Portal Styles */
+        .student-portal {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e3f2fd 100%);
+            border-radius: 20px;
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+
+        .student-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #4361ee, #4cc9f0);
+            border-radius: 50%;
+            color: white;
+        }
+
+        .stat-info {
+            flex: 1;
+        }
+
+        .stat-label {
+            display: block;
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            display: block;
+            font-size: 2rem;
+            font-weight: 800;
+            color: #333;
+        }
+
+        .progress-section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .progress-section h3 {
+            margin-bottom: 1.5rem;
+            color: #333;
+        }
+
+        .lessons-section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .lessons-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .lesson-card {
+            background: linear-gradient(135deg, #f8f9fa, #e3f2fd);
+            border-radius: 15px;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .lesson-card:hover {
+            transform: translateY(-3px);
+            border-color: #4361ee;
+            box-shadow: 0 8px 25px rgba(67, 97, 238, 0.2);
+        }
+
+        .lesson-icon {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #4361ee, #4cc9f0);
+            border-radius: 50%;
+        }
+
+        .lesson-emoji {
+            font-size: 2rem;
+            color: white;
+        }
+
+        .lesson-info {
+            flex: 1;
+        }
+
+        .lesson-info h4 {
+            margin: 0 0 0.5rem 0;
+            color: #333;
+            font-size: 1.2rem;
+        }
+
+        .lesson-info p {
+            margin: 0 0 1rem 0;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4361ee, #4cc9f0);
+            transition: width 0.3s ease;
+        }
+
+        .start-lesson-btn {
+            background: linear-gradient(135deg, #4361ee, #3a56d4);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .start-lesson-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+        }
+
+        .suggestion-section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .suggestion-card {
+            background: linear-gradient(135deg, #e8f5e8, #f0f8ff);
+            border-radius: 10px;
+            padding: 1.5rem;
+            border-left: 4px solid #4cc9f0;
+        }
+
+        .game-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .back-btn {
+            background: #666;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .game-question {
+            margin-bottom: 2rem;
+        }
+
+        .game-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .option-btn {
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            padding: 1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .option-btn:hover {
+            border-color: #4361ee;
+            background: #eef2ff;
+        }
+
+        .game-stats {
+            display: flex;
+            justify-content: space-between;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .game-feedback {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .feedback-text {
+            margin-bottom: 1rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .feedback-text.correct {
+            color: #28a745;
+        }
+
+        .feedback-text.incorrect {
+            color: #dc3545;
+        }
+
+        .option-btn.correct {
+            background-color: #28a745;
+            color: white;
+            border-color: #28a745;
+        }
+
+        .option-btn.incorrect {
+            background-color: #dc3545;
+            color: white;
+            border-color: #dc3545;
+        }
+
+        .option-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 768px) {
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .students-list {
+                grid-template-columns: 1fr;
+            }
+
+            .student-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .lessons-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .game-options {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</body>
+</html>

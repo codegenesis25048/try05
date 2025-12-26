@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- SEO Meta Tags -->
+    <title>Login – EduQuest | Sign In to Continue Learning</title>
+    <meta name="description" content="Sign in to EduQuest to access your personalized STEM learning dashboard. Login as student or teacher.">
+    <meta name="robots" content="noindex, follow">
+    
+    <!-- PWA and Mobile Optimization -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#4361ee">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="EduQuest">
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Preconnect for Performance -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <style>
+        .auth-wrapper { 
+            min-height: 100vh; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            padding: 20px; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .auth-card { 
+            background: #ffffff; 
+            border-radius: 20px; 
+            width: 100%; 
+            max-width: 560px; 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15); 
+            overflow: hidden; 
+        }
+        .auth-header { 
+            background: linear-gradient(135deg, #4361ee 0%, #4cc9f0 100%); 
+            color: #fff; 
+            padding: 24px; 
+            text-align: center; 
+        }
+        .auth-header h1 { font-weight: 800; margin: 0; }
+        .auth-body { padding: 20px; }
+        .role-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+        .tab-btn { 
+            border: 1px solid #dfe6e9; 
+            background: #f8f9fa; 
+            padding: 12px; 
+            border-radius: 12px; 
+            cursor: pointer; 
+            font-weight: 700; 
+            transition: all 0.3s ease;
+        }
+        .tab-btn.active { 
+            outline: 3px solid #4361ee; 
+            background: #eef2ff; 
+        }
+        .form { display: none; }
+        .form.active { display: block; }
+        .field { margin-bottom: 12px; }
+        .field label { 
+            display: block; 
+            margin-bottom: 6px; 
+            color: #6c757d; 
+            font-weight: 600;
+        }
+        .field input, .field select { 
+            width: 100%; 
+            padding: 12px; 
+            border: 1px solid #dfe6e9; 
+            border-radius: 10px; 
+            font-family: inherit; 
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        .field input:focus, .field select:focus {
+            outline: none;
+            border-color: #4361ee;
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+        .actions { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
+        .muted { color: #6c757d; font-size: 0.9rem; }
+        .link { color: #4361ee; font-weight: 800; text-decoration: none; cursor: pointer; }
+        .primary-btn {
+            background: linear-gradient(135deg, #4361ee 0%, #3a56d4 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .primary-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(67, 97, 238, 0.3);
+        }
+        @media (max-width: 480px){ .auth-card{ border-radius: 16px; } }
+    </style>
+</head>
+<body>
+    <div class="auth-wrapper">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1>EduQuest</h1>
+                <p class="muted">Sign in to continue</p>
+            </div>
+            <div class="auth-body">
+                    <div class="role-tabs" role="tablist" aria-label="Select user role">
+                    <button class="tab-btn active" data-role="student" role="tab" aria-selected="true" aria-controls="student-form" id="student-tab">Student</button>
+                    <button class="tab-btn" data-role="faculty" role="tab" aria-selected="false" aria-controls="faculty-form" id="faculty-tab">Teacher</button>
+                </div>
+
+                <form id="student-form" class="form active" novalidate role="tabpanel" aria-labelledby="student-tab">
+                    <div class="field">
+                        <label for="student-phone">Phone Number</label>
+                        <input id="student-phone" type="tel" placeholder="e.g. 9876543210" required aria-required="true" autocomplete="tel">
+                    </div>
+                    <div class="field">
+                        <label for="student-password">Password</label>
+                        <input id="student-password" type="password" placeholder="Enter password" required aria-required="true" autocomplete="current-password">
+                    </div>
+                    <p id="student-error" class="muted" style="color:#ff4757; display:none;"></p>
+                    <div class="actions">
+                        <button id="student-login" class="primary-btn" type="submit">Login</button>
+                        <a class="link" id="student-register" href="#" onclick="alert('Registration feature coming soon! For now, just enter any phone number and password to create an account.'); return false;" style="margin-left:auto;" aria-label="Create new student account">New? Create Account</a>
+                    </div>
+                </form>
+
+                <form id="faculty-form" class="form" novalidate role="tabpanel" aria-labelledby="faculty-tab" aria-hidden="true">
+                    <div class="field">
+                        <label for="faculty-email">Email ID</label>
+                        <input id="faculty-email" type="email" placeholder="name@example.com" required aria-required="true" autocomplete="email">
+                    </div>
+                    <div class="field">
+                        <label for="faculty-password">Password</label>
+                        <input id="faculty-password" type="password" placeholder="Enter password" required aria-required="true" autocomplete="current-password">
+                    </div>
+                    <p id="faculty-error" class="muted" style="color:#ff4757; display:none;"></p>
+                    <div class="actions">
+                        <button id="faculty-login" class="primary-btn" type="submit">Login</button>
+                        <a class="link" id="faculty-register" href="#" onclick="alert('Registration feature coming soon! For now, just enter any email and password to create an account.'); return false;" style="margin-left:auto;" aria-label="Create new faculty account">New? Create Account</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function(){
+            console.log('Login page loaded successfully');
+            const tabs = document.querySelectorAll('.tab-btn');
+            const studentForm = document.getElementById('student-form');
+            const facultyForm = document.getElementById('faculty-form');
+            
+            console.log('Found elements:', { tabs: tabs.length, studentForm: !!studentForm, facultyForm: !!facultyForm });
+
+            function setRole(role){
+                tabs.forEach(t => {
+                    const isActive = t.dataset.role === role;
+                    t.classList.toggle('active', isActive);
+                    t.setAttribute('aria-selected', isActive);
+                });
+                if (role === 'student') { 
+                    studentForm.classList.add('active'); 
+                    studentForm.setAttribute('aria-hidden', 'false');
+                    facultyForm.classList.remove('active'); 
+                    facultyForm.setAttribute('aria-hidden', 'true');
+                } else { 
+                    facultyForm.classList.add('active'); 
+                    facultyForm.setAttribute('aria-hidden', 'false');
+                    studentForm.classList.remove('active'); 
+                    studentForm.setAttribute('aria-hidden', 'true');
+                }
+            }
+
+            tabs.forEach(t => {
+                t.addEventListener('click', () => setRole(t.dataset.role));
+                // Keyboard navigation support
+                t.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setRole(t.dataset.role);
+                    }
+                });
+            });
+
+            // Check intent and pre-select the correct form
+            const intent = localStorage.getItem('eduquest_intent');
+            if (intent === 'student') {
+                setRole('student');
+                console.log('Pre-selected student form based on intent');
+            } else if (intent === 'faculty') {
+                setRole('faculty');
+                console.log('Pre-selected faculty form based on intent');
+            }
+
+            function getUsers(){ try { return JSON.parse(localStorage.getItem('eduquest_users')) || []; } catch { return []; } }
+            function saveUsers(users){ localStorage.setItem('eduquest_users', JSON.stringify(users)); }
+
+            // Student login
+            studentForm.addEventListener('submit', function(e){
+                e.preventDefault();
+                console.log('Student form submitted');
+                const phone = document.getElementById('student-phone').value.trim();
+                const password = document.getElementById('student-password').value;
+                const err = document.getElementById('student-error');
+                err.style.display = 'none'; err.textContent = '';
+                
+                console.log('Login attempt:', { phone, passwordLength: password.length });
+                
+                let users = getUsers();
+                let user = users.find(u => u.role === 'student' && u.phone === phone && u.password === password);
+                if (!user) {
+                    // Auto-create a simple account for frictionless demo login
+                    user = { role:'student', username:'Student', phone, password, gradeLevel:'6', points:0, badges:[], lessonsCompleted:0, mathProgress:0, scienceProgress:0, memoryProgress:0, language:'en' };
+                    users.push(user); saveUsers(users);
+                    console.log('Created new student account');
+                }
+                localStorage.setItem('eduquest_user', JSON.stringify(user));
+                localStorage.removeItem('eduquest_intent'); // Clear intent after successful login
+                console.log('Redirecting to dashboard.html');
+                window.location.href = 'dashboard (2).html';
+            });
+
+            // Faculty login
+            facultyForm.addEventListener('submit', function(e){
+                e.preventDefault();
+                console.log('Faculty form submitted');
+                const email = document.getElementById('faculty-email').value.trim();
+                const password = document.getElementById('faculty-password').value;
+                const err = document.getElementById('faculty-error');
+                err.style.display = 'none'; err.textContent = '';
+                
+                console.log('Faculty login attempt:', { email, passwordLength: password.length });
+                
+                let users = getUsers();
+                let user = users.find(u => u.role === 'faculty' && (u.email === email) && u.password === password);
+                if (!user) {
+                    // Auto-create faculty account if not exists
+                    user = { role:'faculty', username:'Faculty', email, phone:'', password, points:0, badges:[], lessonsCompleted:0, mathProgress:0, scienceProgress:0, memoryProgress:0, language:'en' };
+                    users.push(user); saveUsers(users);
+                    console.log('Created new faculty account');
+                }
+                localStorage.setItem('eduquest_user', JSON.stringify(user));
+                localStorage.removeItem('eduquest_intent'); // Clear intent after successful login
+                console.log('Redirecting to dashboard (2).html');
+                window.location.href = 'dashboard (2).html';
+            });
+        });
+    </script>
+</body>
+</html>
